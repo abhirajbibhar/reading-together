@@ -162,6 +162,7 @@ reading-together/
 | POST   | /api/auth/login             | Login                        |
 | GET    | /api/books                  | List books                   |
 | POST   | /api/books                  | Create / upload book         |
+| DELETE | /api/books/:id              | Delete book (owner only)     |
 | GET    | /api/books/:id/file         | Uploaded PDF                 |
 | GET    | /api/books/:id              | Book metadata + progress     |
 | GET    | /api/books/:id/annotations  | All annotations              |

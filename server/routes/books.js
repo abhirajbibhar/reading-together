@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import multer from 'multer';
 import db from '../db/index.js';
 import { requireAuth, optionalAuth } from '../middleware/auth.js';
+import { forgetPresence } from './presence.js';
 
 const router = Router();
 
@@ -145,6 +146,38 @@ router.get('/:id', optionalAuth, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch book' });
+  }
+});
+
+// Delete a book and everything in its reading room (owner only)
+router.delete('/:id', requireAuth, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const { rows } = db.query('SELECT owner_id, pdf_url FROM books WHERE id = $1', [id]);
+    if (!rows[0]) return res.status(404).json({ error: 'Book not found' });
+    if (rows[0].owner_id !== req.user.id) {
+      return res.status(403).json({ error: 'Only the owner can delete this book' });
+    }
+
+    db.transaction(() => {
+      // Reactions have no foreign key, so they don't cascade with the book
+      db.query(
+        `DELETE FROM reactions WHERE target_type = 'annotation'
+         AND target_id IN (SELECT id FROM annotations WHERE book_id = $1)`,
+        [id]
+      );
+      // Cascades to memberships, annotations, threads and messages
+      db.query('DELETE FROM books WHERE id = $1', [id]);
+    });
+    forgetPresence(id);
+
+    if (rows[0].pdf_url === `/api/books/${id}/file`) {
+      await fs.rm(path.join(UPLOAD_DIR, `${id}.pdf`), { force: true }).catch(console.error);
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to delete book' });
   }
 });
 

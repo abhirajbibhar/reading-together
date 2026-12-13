@@ -45,6 +45,8 @@ export const api = {
   createBook: (data: FormData) =>
     request<{ book: any }>('/books', { method: 'POST', body: data }),
 
+  deleteBook: (id: string) => request(`/books/${id}`, { method: 'DELETE' }),
+
   updateProgress: (bookId: string, page: number, progress: number) =>
     request(`/books/${bookId}/progress`, {
       method: 'POST',

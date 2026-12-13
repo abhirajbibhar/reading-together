@@ -112,8 +112,10 @@ export default function ReaderPage() {
         }
         const r = await api.getPresence(id)
         if (active) setReaders(r.readers)
-      } catch {
-        // next beat retries
+      } catch (err) {
+        // The owner may have deleted the book while we were reading it
+        if (active && (err as Error).message === 'Book not found') setBook(null)
+        // Anything else: the next beat retries
       }
     }
     const soon = window.setTimeout(beat, 500) // debounces fast scrolling
@@ -123,7 +125,7 @@ export default function ReaderPage() {
       clearTimeout(soon)
       clearInterval(timer)
     }
-  }, [id, user, currentPage, viewerReady, followingId, setReaders])
+  }, [id, user, currentPage, viewerReady, followingId, setReaders, setBook])
 
   const others = readers.filter((r) => r.id !== user?.id)
   const followed = others.find((r) => r.id === followingId)
@@ -159,6 +161,7 @@ export default function ReaderPage() {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-paper px-6 text-center">
         <h1 className="text-3xl font-semibold">Book not found</h1>
+        <p className="text-muted">It may have been deleted by its owner.</p>
         <Link to="/" className="btn-primary">Back to the shelf</Link>
       </div>
     )

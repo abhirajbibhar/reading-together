@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Link2, Lock, Users } from 'lucide-react'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
+import DeleteBook from '../components/lobby/DeleteBook'
 import BookCover from '../components/ui/BookCover'
 import Logo from '../components/ui/Logo'
 import ThemeToggle from '../components/ui/ThemeToggle'
@@ -109,6 +110,8 @@ export default function BookLobby() {
                 {copied ? 'Link copied' : 'Copy invite link'}
               </button>
             </div>
+
+            {user && book.owner_id === user.id && <DeleteBook book={book} />}
 
             {!user && (
               <p className="mt-5 text-sm text-muted">

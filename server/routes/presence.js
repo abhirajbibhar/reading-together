@@ -8,6 +8,8 @@ const router = Router();
 // Key: bookId → Map(userId → { name, page, progress, lastSeen })
 const presenceStore = new Map();
 
+export const forgetPresence = (bookId) => presenceStore.delete(bookId);
+
 function getBookPresence(bookId) {
   if (!presenceStore.has(bookId)) {
     presenceStore.set(bookId, new Map());
