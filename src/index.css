@@ -1,0 +1,121 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens as "R G B" so Tailwind can add opacity (bg-accent/20) */
+:root {
+  --paper: 247 243 236;
+  --surface: 255 253 249;
+  --sunken: 238 232 221;
+  --ink: 36 30 25;
+  --muted: 108 98 88;
+  --line: 226 218 205;
+  --accent: 190 62 10;
+  --accent-soft: 250 232 218;
+  --accent-ink: 255 255 255;
+  --danger: 185 28 28;
+  --shadow: 60 40 20;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: 22 19 16;
+  --surface: 33 29 25;
+  --sunken: 14 12 10;
+  --ink: 243 237 228;
+  --muted: 170 160 148;
+  --line: 58 52 45;
+  --accent: 251 146 80;
+  --accent-soft: 70 40 24;
+  --accent-ink: 22 19 16;
+  --danger: 248 113 113;
+  --shadow: 0 0 0;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    margin: 0;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+    font-variation-settings: 'SOFT' 50, 'opsz' 48;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-paper;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.3);
+  }
+  /* 16px stops iOS Safari zooming the page when a field is focused */
+  input, textarea, select {
+    font-size: 16px;
+  }
+  @media (min-width: 640px) {
+    input, textarea, select { font-size: 14px; }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition
+      disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[40px];
+  }
+  .btn-primary {
+    @apply btn bg-accent text-accent-ink shadow-sm hover:brightness-110 active:brightness-95;
+  }
+  .btn-quiet {
+    @apply btn border border-line bg-surface text-ink hover:bg-sunken;
+  }
+  .btn-ghost {
+    @apply btn text-muted hover:bg-sunken hover:text-ink;
+  }
+  .icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted transition
+      hover:bg-sunken hover:text-ink disabled:opacity-40 sm:h-9 sm:w-9;
+  }
+  .icon-btn[aria-pressed='true'] {
+    @apply bg-accent-soft text-accent;
+  }
+  .field {
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-ink placeholder:text-muted/70
+      focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-card;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full bg-sunken px-2.5 py-1 text-xs font-medium text-muted;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-accent;
+  }
+}
+
+@layer utilities {
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
